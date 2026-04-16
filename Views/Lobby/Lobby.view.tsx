@@ -72,7 +72,6 @@ export const LobbyView = () => {
     <div className="flex flex-col items-center justify-start min-h-screen w-full z-10 px-4 pt-12">
       <h1 className="font-heading text-4xl text-primary mb-2 text-shadow-neon">Pokémon Stadium</h1>
       <div className="w-full max-w-4xl bg-white/5 backdrop-blur-xl rounded-2xl p-8 border border-white/10 flex flex-col md:flex-row gap-8 justify-between mt-8 relative overflow-hidden">
-        
         <div className="flex-1 flex flex-col items-center relative z-10">
           <h2 className="font-heading text-2xl text-white mb-4">{currentPlayer.nickname} (You)</h2>
           <div className="mb-4">

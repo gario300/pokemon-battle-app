@@ -3,20 +3,43 @@ import { useGameContext } from '../../contexts/GameContext';
 import { BattleLogItem, BattleArenaController } from './BattleArena.model';
 
 export const useBattleArenaController = (): BattleArenaController => {
-  const { lobby, sessionId, attack, lastTurnResult, isActionLoading } = useGameContext();
+  const { lobby, battleResult, sessionId, attack, resetLobby, lastTurnResult, isActionLoading } = useGameContext();
   const [logs, setLogs] = useState<BattleLogItem[]>([]);
+  const [canReturnToLobby, setCanReturnToLobby] = useState(false);
+  const [returnToLobbyCountdown, setReturnToLobbyCountdown] = useState(5);
+
+  const activeLobby = battleResult || lobby;
+  const isMatchFinished = !!battleResult;
 
   useEffect(() => {
-    if (lobby?.status === 'battling' && logs.length === 0) {
+    if (activeLobby?.status === 'battling' && logs.length === 0) {
       setLogs([{ message: 'Battle started!', timestamp: Date.now(), type: 'system' }]);
     }
-  }, [lobby?.status, logs.length]);
+  }, [activeLobby?.status, logs.length]);
 
   useEffect(() => {
-    if (lastTurnResult && lobby) {
+    if (isMatchFinished) {
+      setCanReturnToLobby(false);
+      setReturnToLobbyCountdown(5);
+      const interval = setInterval(() => {
+        setReturnToLobbyCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            setCanReturnToLobby(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [isMatchFinished]);
+
+  useEffect(() => {
+    if (lastTurnResult && activeLobby) {
       const isMyAttack = lastTurnResult.attackerSessionId === sessionId;
-      const attackerPlayer = lobby.players.find(p => p.sessionId === lastTurnResult.attackerSessionId);
-      const defenderPlayer = lobby.players.find(p => p.sessionId !== lastTurnResult.attackerSessionId);
+      const attackerPlayer = activeLobby.players.find(p => p.sessionId === lastTurnResult.attackerSessionId);
+      const defenderPlayer = activeLobby.players.find(p => p.sessionId !== lastTurnResult.attackerSessionId);
       
       if (!attackerPlayer || !defenderPlayer) return;
 
@@ -40,24 +63,30 @@ export const useBattleArenaController = (): BattleArenaController => {
       }
       setLogs(prev => [...prev, ...newLogs]);
     }
-  }, [lastTurnResult, lobby, sessionId]);
+  }, [lastTurnResult, activeLobby, sessionId]);
 
-  const currentPlayer = lobby?.players.find(p => p.sessionId === sessionId);
-  const opponent = lobby?.players.find(p => p.sessionId !== sessionId);
-  const isMyTurn = lobby?.currentTurnSessionId === sessionId;
+  const currentPlayer = activeLobby?.players.find(p => p.sessionId === sessionId);
+  const opponent = activeLobby?.players.find(p => p.sessionId !== sessionId);
+  const isMyTurn = activeLobby?.currentTurnSessionId === sessionId;
 
   const myActivePokemon = currentPlayer?.team[currentPlayer.activePokemonIndex];
   const opponentActivePokemon = opponent?.team[opponent.activePokemonIndex];
 
   return {
     lobby,
+    battleResult,
     currentPlayer,
     opponent,
     myActivePokemon,
     opponentActivePokemon,
     isMyTurn,
+    isMatchFinished,
+    finalWinnerSessionId: battleResult?.winnerSessionId || null,
     attack,
+    resetLobby,
     logs,
-    isActionLoading
+    isActionLoading,
+    canReturnToLobby,
+    returnToLobbyCountdown
   };
 };

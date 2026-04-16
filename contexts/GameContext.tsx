@@ -11,7 +11,6 @@ interface GameContextType {
   nickname: string | null;
   lobby: Lobby | null;
   battleResult: Lobby | null;
-  socket: Socket | null;
   isInitialized: boolean;
   isWakingServer: boolean;
   isActionLoading: boolean;
@@ -36,7 +35,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [nickname, setNicknameState] = useState<string | null>(null);
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [battleResult, setBattleResult] = useState<Lobby | null>(null);
-  const [socket, setSocket] = useState<Socket | null>(null);
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [isWakingServer, setIsWakingServer] = useState<boolean>(false);
   const [isActionLoading, setIsActionLoading] = useState<boolean>(false);
@@ -50,9 +48,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const clearError = () => setError(null);
 
   const updateLobbyState = useCallback((data: Lobby) => {
-    // 1. Capture snapshot if match just finished
     if (data.status === 'finished') {
-      console.log("Match finished event received. Capturing snapshot.");
       setBattleResult(data);
     }
 
@@ -60,7 +56,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setIsActionLoading(false);
     setIsInitialized(true);
 
-    // 2. If lobby is reset to waiting, clear battle-specific state
     if (data.status === 'waiting') {
       setLastTurnResult(null);
     }
@@ -82,7 +77,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
       const newSocket = socketService.connect(url);
       socketRef.current = newSocket;
-      setSocket(newSocket);
 
       newSocket.on('connect', () => {
         setError(null);
@@ -161,13 +155,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const resetLobby = () => {
-    // CLOSE the local "photo" snapshot of the battle.
     setBattleResult(null);
     setLastTurnResult(null);
     setIsActionLoading(false);
-    
-    // CLEAR the local identity to force user back to the name selection screen.
-    // The server is already reset to 'waiting' by now.
     localStorage.removeItem('pokemon_nickname');
     setNicknameState(null);
   };
@@ -188,14 +178,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
   const timeoutTurn = () => {
     if (socketRef.current && lobby?.status === 'battling') {
-      // Notify server that turn expired
       socketRef.current.emit('turn_timeout', { sessionId: lobby.currentTurnSessionId });
     }
   };
 
   return (
     <GameContext.Provider value={{
-      backendUrl, sessionId, nickname, lobby, battleResult, socket, isInitialized,
+      backendUrl, sessionId, nickname, lobby, battleResult, isInitialized,
       isWakingServer, isActionLoading, connectToLobby, assignPokemon, 
       reassignPokemon, resetLobby, setReady, attack, timeoutTurn, error, clearError,
       opponentDisconnected, lastTurnResult

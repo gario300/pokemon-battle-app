@@ -3,25 +3,20 @@ import { GameProvider, useGameContext } from '../contexts/GameContext';
 import { LoadingView } from '../Views/Loading/Loading.view';
 import { LobbyView } from '../Views/Lobby/Lobby.view';
 import { BattleArenaView } from '../Views/BattleArena/BattleArena.view';
-import { ResultModal } from '../components/ResultModal/ResultModal.view';
+import { ResultModal } from '../components/ResultModal/ResultModal.component';
 
 const GameController = () => {
   const { isInitialized, lobby, battleResult, sessionId, resetLobby } = useGameContext();
 
-  // 1. Technical Initialization & Synchronization
   if (!isInitialized) return <LoadingView />;
 
-  // Background View logic:
-  // If we are in an active battle, show Arena. Otherwise, show Lobby (includes name selection).
   const showArena = lobby?.status === 'battling';
   const mainView = showArena ? <BattleArenaView /> : <LobbyView />;
 
   return (
     <div className="relative w-full h-screen overflow-hidden">
-      {/* 2. Main content (Lobby or Battle) */}
       {mainView}
       
-      {/* 3. Global Informational Result Modal (Always on top) */}
       {battleResult && (
         <ResultModal 
           battleResult={battleResult} 
