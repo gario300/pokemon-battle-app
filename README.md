@@ -1,36 +1,125 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚀 Pokémon Stadium Lite - Frontend Client
 
-## Getting Started
+This repository contains the **Frontend Client** for the Pokémon Stadium Lite application, a real-time multiplayer Pokémon battle game. 
 
-First, run the development server:
+The application is built using **Next.js (App Router)** and styled with **Tailwind CSS**, featuring a custom "Retro-Futurism / Arcade" design system with neon effects and responsive layouts. Real-time communication is handled via **Socket.IO-client**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🛠️ Technology Stack
+
+- **Framework:** Next.js 15+ (React 19)
+- **Styling:** Tailwind CSS v4 (Custom UI/UX pro-max theme)
+- **Real-time:** Socket.IO Client
+- **Architecture:** Strict MVC-inspired separation (`Views/`, `components/`, `services/`)
+- **Testing:** Vitest + React Testing Library
+- **Mobile App:** Capacitor (Android APK Export Ready)
+- **Icons:** Lucide React
+
+---
+
+## 📂 Project Architecture
+
+The frontend strictly adheres to a domain-driven architectural pattern (`nextjs-standard-architecture`):
+
+```text
+frontend/
+├── app/                  # Next.js App Router (Entry point and Layouts)
+├── components/           # Reusable UI components (ActionLog, PokemonCard, TurnTimer, etc.)
+│   └── ComponentName/
+│       ├── .component.tsx  # Pure UI
+│       ├── .controller.tsx # Logic & State (Custom Hooks)
+│       ├── .model.ts       # TypeScript Interfaces
+│       └── .styles.css     # Specific Component Styles
+├── Views/                # Page-level components with the same structure as above
+│   ├── Loading/          # Server wake-up and technical sync screen
+│   ├── Lobby/            # Matchmaking and Team Assignment UI
+│   └── BattleArena/      # Real-time Battle Interface
+├── services/             # API and Socket connections
+│   ├── socket/           # Socket API wrappers and global models
+│   └── main.api.ts       # Global HTTP configuration
+├── contexts/             # React Context Providers (GameContext)
+└── tests/                # Unit tests for UI components
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ⚙️ Environment Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Before running the application, you need to tell the frontend where the backend server is located.
 
-## Learn More
+Create a `.env.local` file in the root of this `frontend` directory:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8080
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+*(Note: Replace the URL with your backend's actual deployment URL or IP address if running on a different machine/network).*
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🚀 Running Locally (Web)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Ensure you have Node.js 18+ installed.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+*Note: For the game to function, the separate **Backend API** must also be running.*
+
+---
+
+## 📱 Compiling for Android (APK)
+
+This project is configured with **Capacitor** to easily wrap the web application into a native Android `.apk` file.
+
+1. Ensure you have **Android Studio** installed and configured on your machine.
+2. Generate a static export of the Next.js application:
+   ```bash
+   npm run build
+   ```
+3. Sync the web assets into the Android native project:
+   ```bash
+   npx cap sync android
+   ```
+4. Open the project in Android Studio:
+   ```bash
+   npx cap open android
+   ```
+5. Inside Android Studio, navigate to `Build > Build Bundle(s) / APK(s) > Build APK(s)` to compile your `.apk` file for testing on physical devices.
+
+---
+
+## 🌟 Key Features Implemented
+
+- **Server Wake-up Strategy:** A dedicated initialization screen pings the backend (Render/Railway) to "wake it up" and synchronizes state before allowing user interaction.
+- **Real-Time Synchronization:** Seamless UI updates for attacks, damage, and fainting via WebSockets.
+- **Team Customization:** Players can request a new randomized team if they are not satisfied with the initial assignment (before confirming "Ready").
+- **Resilience:** If the user refreshes or closes the app accidentally, the `sessionId` (stored in `localStorage`) ensures they reconnect instantly to their ongoing battle.
+- **Opponent Disconnection Handling:** Non-blocking overlays inform the user if their opponent lost connection without interrupting the global battle timer.
+- **Game Safety Delay:** A 5-second mandatory wait period after a battle ends before the "Play Again" button is enabled, preventing accidental resets.
+- **Responsive Design:** A mobile-first approach ensuring the UI looks like a native app on smaller screens while scaling beautifully to desktop.
+
+---
+
+## 🧪 Running Tests
+
+The application includes automated unit tests for critical UI components to ensure proper rendering based on state (e.g., checking if a Pokémon renders as "defeated").
+
+To run the test suite using Vitest:
+
+```bash
+npx vitest run
+```
+
+To run tests in watch mode during development:
+
+```bash
+npx vitest
+```

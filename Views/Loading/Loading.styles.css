@@ -1,0 +1,14 @@
+.loading-pulse {
+  animation: pulse-neon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse-neon {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px var(--primary));
+  }
+  50% {
+    opacity: .7;
+    filter: drop-shadow(0 0 5px var(--primary));
+  }
+}

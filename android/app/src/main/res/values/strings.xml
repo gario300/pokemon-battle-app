@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pokemon Stadium</string>
+    <string name="title_activity_main">Pokemon Stadium</string>
+    <string name="package_name">com.albo.pokemon</string>
+    <string name="custom_url_scheme">com.albo.pokemon</string>
+</resources>
