@@ -27,7 +27,9 @@ export const useTurnTimerController = (): TurnTimerController => {
       } else {
         setTimeLeft(0);
         setIsActive(false);
-        if (!hasTriggeredRef.current && lobby.currentTurnSessionId === sessionId) {
+        // Any connected client can trigger the timeout logic when its local clock hits 0
+        // This ensures the match ends even if the active player is disconnected
+        if (!hasTriggeredRef.current) {
           hasTriggeredRef.current = true;
           timeoutTurn();
         }
