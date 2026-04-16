@@ -2,7 +2,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react';
 import { socketService } from '../services/socket/socket.api';
 import { Lobby, TurnResult } from '../services/socket/socket.model';
-import { Socket } from 'socket.io-client';
 import { v4 as uuidv4 } from 'uuid';
 
 interface GameContextType {
@@ -42,7 +41,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [opponentDisconnected, setOpponentDisconnected] = useState<boolean>(false);
   const [lastTurnResult, setLastTurnResult] = useState<TurnResult | null>(null);
 
-  const socketRef = useRef<Socket | null>(null);
+  const socketRef = useRef<any>(null);
   const initializedRef = useRef(false);
 
   const clearError = () => setError(null);
