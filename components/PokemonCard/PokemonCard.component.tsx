@@ -14,7 +14,6 @@ export const PokemonCard = ({ pokemon, isOpponent = false, isActive = false }: P
       </div>
       
       <div className="flex justify-center my-4 relative h-24">
-        {/* Glow effect behind sprite */}
         {isActive && !pokemon.isDefeated && (
           <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full blur-xl ${isOpponent ? 'bg-secondary/30' : 'bg-primary/40'}`}></div>
         )}
