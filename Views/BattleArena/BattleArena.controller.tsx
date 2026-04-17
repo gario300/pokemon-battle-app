@@ -3,13 +3,10 @@ import { useGameContext } from '../../contexts/GameContext';
 import { BattleLogItem, BattleArenaController } from './BattleArena.model';
 
 export const useBattleArenaController = (): BattleArenaController => {
-  const { lobby, battleResult, sessionId, attack, resetLobby, lastTurnResult, isActionLoading } = useGameContext();
+  const { lobby, battleResult, sessionId, attack, lastTurnResult, isActionLoading } = useGameContext();
   const [logs, setLogs] = useState<BattleLogItem[]>([]);
-  const [canReturnToLobby, setCanReturnToLobby] = useState(false);
-  const [returnToLobbyCountdown, setReturnToLobbyCountdown] = useState(5);
 
   const activeLobby = battleResult || lobby;
-  const isMatchFinished = !!battleResult;
 
   useEffect(() => {
     if (activeLobby?.status === 'battling' && logs.length === 0) {
@@ -17,23 +14,6 @@ export const useBattleArenaController = (): BattleArenaController => {
     }
   }, [activeLobby?.status, logs.length]);
 
-  useEffect(() => {
-    if (isMatchFinished) {
-      setCanReturnToLobby(false);
-      setReturnToLobbyCountdown(5);
-      const interval = setInterval(() => {
-        setReturnToLobbyCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(interval);
-            setCanReturnToLobby(true);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(interval);
-    }
-  }, [isMatchFinished]);
 
   useEffect(() => {
     if (lastTurnResult && activeLobby) {
@@ -74,19 +54,13 @@ export const useBattleArenaController = (): BattleArenaController => {
 
   return {
     lobby,
-    battleResult,
     currentPlayer,
     opponent,
     myActivePokemon,
     opponentActivePokemon,
     isMyTurn,
-    isMatchFinished,
-    finalWinnerSessionId: battleResult?.winnerSessionId || null,
     attack,
-    resetLobby,
     logs,
     isActionLoading,
-    canReturnToLobby,
-    returnToLobbyCountdown
   };
 };
